@@ -10,7 +10,7 @@
           <textarea type="text" id="chatbox-input" placeholder="Type a message..." (keypress)="keyPress($event)"></textarea>
           <button (click)="sendMessage()">Send</button>
           <div style="padding-top: 5px;">Memory: <input type="checkbox" id="useMemory-check" checked/></div>
-          <div style="padding-top: 5px; margin-right: 100px;">Send on Enter: <input type="checkbox" id="sendOnEnter-check" checked/></div>
+          <div style="padding-top: 5px; margin-right: 140px;">Send on Enter: <input type="checkbox" id="sendOnEnter-check" checked/></div>
           <div style="padding-top: 5px;">Mode: 
             <select type="checkbox" id="mode-selector" checked>
                 <option value="generic-chat" selected>Generic chat</option>
@@ -18,7 +18,7 @@
                 <option value="api-info">API info</option>
             </select>
           </div>
-          <button (click)="cleanChat()" style="margin-left: 120px; margin-top: -10px;">Clean</button>
+          <button (click)="cleanChat()" style="margin-left: 100px; margin-top: -15px;">Clean</button>
       </div>
     </div>
 </div>

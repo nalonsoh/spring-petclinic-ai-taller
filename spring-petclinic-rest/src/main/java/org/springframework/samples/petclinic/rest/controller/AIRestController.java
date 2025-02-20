@@ -7,6 +7,9 @@ import org.springframework.ai.chat.client.ChatClient.ChatClientRequestSpec;
 import org.springframework.ai.chat.client.DefaultChatClient.DefaultChatClientRequestSpec;
 import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
 import org.springframework.ai.chat.memory.ChatMemory;
+import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.samples.petclinic.config.AITools;
+import org.springframework.stereotype.Component;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -20,11 +23,19 @@ public class AIRestController {
 	
 	private ChatClient chatClient;
 	private ChatMemory chatMemory;
+	private AiConfigProperties properties;
+	private AITools tools;
 	
-	public AIRestController(ChatClient chatClient, ChatMemory chatMemory) {
+	public AIRestController(
+			ChatClient chatClient,
+			ChatMemory chatMemory,
+			AiConfigProperties properties,
+			AITools tools) {
 		super();
 		this.chatClient = chatClient;
 		this.chatMemory = chatMemory;
+		this.properties = properties;
+		this.tools = tools;
 	}
 
 	@GetMapping("/chat")
@@ -48,10 +59,36 @@ public class AIRestController {
 			chatClientRequestSpec = (DefaultChatClientRequestSpec) chatClientRequestSpec.advisors(a -> a.param(ChatMemory.CONVERSATION_ID, aiRequest.cid()));
 		}
 		
+		if ("app-control".equalsIgnoreCase(aiRequest.mode())) {
+			
+			// Añadimos las Tools
+			chatClientRequestSpec.tools(this.tools);
+			
+			// Configuramos el prompt del systema
+			String systemMessage = this.properties.getSystemMessages().get("app-control");
+			chatClientRequestSpec.system(systemMessage);
+		}
+		
 		return Map.of(
 				"completion", chatClientRequestSpec.call().content());
 	}
 
 }
 
-record AIRequest (String message, String useChatMemory, String cid) {}
+record AIRequest (String message, String useChatMemory, String cid, String mode) {}
+
+@Component
+@ConfigurationProperties("ai")
+class AiConfigProperties {
+
+	private Map<String, String> systemMessages;
+
+	public Map<String, String> getSystemMessages() {
+		return systemMessages;
+	}
+
+	public void setSystemMessages(Map<String, String> systemMessages) {
+		this.systemMessages = systemMessages;
+	}
+	
+}

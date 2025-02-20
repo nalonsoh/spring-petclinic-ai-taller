@@ -6,7 +6,9 @@ import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.ChatClient.ChatClientRequestSpec;
 import org.springframework.ai.chat.client.DefaultChatClient.DefaultChatClientRequestSpec;
 import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
+import org.springframework.ai.chat.client.advisor.vectorstore.QuestionAnswerAdvisor;
 import org.springframework.ai.chat.memory.ChatMemory;
+import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.samples.petclinic.config.AITools;
 import org.springframework.stereotype.Component;
@@ -25,17 +27,20 @@ public class AIRestController {
 	private ChatMemory chatMemory;
 	private AiConfigProperties properties;
 	private AITools tools;
+	private VectorStore vectorStore;
 	
 	public AIRestController(
 			ChatClient chatClient,
 			ChatMemory chatMemory,
 			AiConfigProperties properties,
-			AITools tools) {
+			AITools tools,
+			VectorStore vectorStore) {
 		super();
 		this.chatClient = chatClient;
 		this.chatMemory = chatMemory;
 		this.properties = properties;
 		this.tools = tools;
+		this.vectorStore = vectorStore;
 	}
 
 	@GetMapping("/chat")
@@ -67,6 +72,15 @@ public class AIRestController {
 			// Configuramos el prompt del systema
 			String systemMessage = this.properties.getSystemMessages().get("app-control");
 			chatClientRequestSpec.system(systemMessage);
+		}
+		
+		
+		if ("api-info".equalsIgnoreCase(aiRequest.mode())) {
+			
+			// Añadimos la base de datos del API
+			QuestionAnswerAdvisor questionAnswerAdvisor = QuestionAnswerAdvisor.builder(this.vectorStore).build();
+			chatClientRequestSpec.advisors(questionAnswerAdvisor);
+			chatClientRequestSpec.system("En tu contexto tienes dos tipos de informacion: un manual de usuario y un API rest. Por defecto si no te especifican nada asume que te preguntan por el manual de usuario.");
 		}
 		
 		return Map.of(

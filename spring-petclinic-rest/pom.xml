@@ -128,10 +128,21 @@
 		    <groupId>org.springframework.ai</groupId>
 		    <artifactId>spring-ai-starter-model-openai</artifactId>
 		</dependency>
+		
+		<!-- Vector Store -->
+		<dependency>
+		   <groupId>org.springframework.ai</groupId>
+		   <artifactId>spring-ai-advisors-vector-store</artifactId>
+		</dependency>
 		<!--
 			FIN  SPRING AI
 		-->
-
+		
+		<!-- Otras dependencias -->
+		<dependency>
+			<groupId>org.projectlombok</groupId>
+			<artifactId>lombok</artifactId>
+		</dependency>
 
         <!-- Data stores and supporting libs -->
         <dependency>

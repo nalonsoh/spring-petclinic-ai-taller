@@ -16,7 +16,11 @@
 
 package org.springframework.samples.petclinic.rest.advice;
 
-import jakarta.servlet.http.HttpServletRequest;
+import java.net.URI;
+import java.time.Instant;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
@@ -28,10 +32,7 @@ import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseBody;
 
-import java.net.URI;
-import java.time.Instant;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
+import jakarta.servlet.http.HttpServletRequest;
 
 /**
  * Global Exception handler for REST controllers.
@@ -44,6 +45,8 @@ import java.time.format.DateTimeFormatter;
 @ControllerAdvice
 public class ExceptionControllerAdvice {
 
+	private static final Logger log = LoggerFactory.getLogger(ExceptionControllerAdvice.class);
+	
     /**
      * Private method for constructing the {@link ProblemDetail} object passing the name and details of the exception
      * class.
@@ -71,6 +74,7 @@ public class ExceptionControllerAdvice {
     @ExceptionHandler(Exception.class)
     @ResponseBody
     public ResponseEntity<ProblemDetail> handleGeneralException(Exception e, HttpServletRequest request) {
+    	log.error("GeneralException", e);
         HttpStatus status = HttpStatus.INTERNAL_SERVER_ERROR;
         ProblemDetail detail = this.detailBuild(e, status, request.getRequestURL());
         return ResponseEntity.status(status).body(detail);

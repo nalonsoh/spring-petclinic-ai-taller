@@ -57,6 +57,7 @@ public class AIRestController {
 	public Map<String, String> chatCompletion(@RequestBody AIRequest aiRequest) {
 		
 		DefaultChatClientRequestSpec chatClientRequestSpec = (DefaultChatClientRequestSpec) this.chatClient.prompt()
+//				.advisors(new SimpleLoggerAdvisor())
 				.user(aiRequest.message());
 		
 		if (Boolean.parseBoolean(aiRequest.useChatMemory())) {

@@ -134,6 +134,12 @@
 		   <groupId>org.springframework.ai</groupId>
 		   <artifactId>spring-ai-advisors-vector-store</artifactId>
 		</dependency>
+		
+		<!-- PDF reader -->
+		<dependency>
+			<groupId>org.springframework.ai</groupId>
+			<artifactId>spring-ai-pdf-document-reader</artifactId>
+		</dependency>
 		<!--
 			FIN  SPRING AI
 		-->

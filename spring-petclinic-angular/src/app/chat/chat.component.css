@@ -3,7 +3,7 @@
   z-index: 1000;
   bottom: 10px;
   right: 10px;
-  width: 420px;
+  width: 520px;
   background-color: #f1f1f1;
   border-radius: 10px;
   box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.1);
@@ -24,7 +24,7 @@
 .chatbox-content {
   display: flex;
   flex-direction: column;
-  height: 400px; /* Adjust to desired height */
+  height: 500px; /* Adjust to desired height */
   overflow: hidden; /* Hide overflow to make it scrollable */
 }
 
@@ -96,7 +96,7 @@
   outline: none;
 }
 .chatbox-footer input#chatbox-input, .chatbox-footer textarea#chatbox-input {
-  width: 270px;
+  width: 370px;
 }
 
 .chatbox-footer button {

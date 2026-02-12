@@ -4,7 +4,6 @@ import java.util.Map;
 
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.ChatClient.ChatClientRequestSpec;
-import org.springframework.ai.chat.client.DefaultChatClient.DefaultChatClientRequestSpec;
 import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
 import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -38,18 +37,22 @@ public class AIRestController {
 	}
 	
 	@PostMapping("/chat")
-	public Map<String, String> chatCompletion(@RequestBody AIRequest aiRequest) {
+	public Map<String, String> chatCompletion(@RequestBody AIRequest request) {
 		
-		DefaultChatClientRequestSpec chatClientRequestSpec = (DefaultChatClientRequestSpec) this.chatClient.prompt()
-				.user(aiRequest.message());
-		
-		if (Boolean.parseBoolean(aiRequest.useChatMemory())) {
-			chatClientRequestSpec = (DefaultChatClientRequestSpec) chatClientRequestSpec.advisors(MessageChatMemoryAdvisor.builder(chatMemory).build());
-			chatClientRequestSpec = (DefaultChatClientRequestSpec) chatClientRequestSpec.advisors(a -> a.param(ChatMemory.CONVERSATION_ID, aiRequest.cid()));
-		}
-		
-		return Map.of(
-				"completion", chatClientRequestSpec.call().content());
+		// Determinamos si se debe usar memoria basado en el campo useChatMemory
+        boolean activarMemoria = "true".equalsIgnoreCase(request.useChatMemory());
+        String conversationId = (request.cid() != null) ? request.cid() : "default";
+
+        ChatClientRequestSpec spec = chatClient.prompt().user(request.message());
+
+        if (activarMemoria) {
+            // El MessageChatMemoryAdvisor maneja el historial usando el cid
+            spec.advisors(MessageChatMemoryAdvisor.builder(chatMemory).conversationId(conversationId).build());
+        }
+
+        String respuestaIA = spec.call().content();
+
+        return Map.of("completion", respuestaIA != null ? respuestaIA : "");
 	}
 
 }
